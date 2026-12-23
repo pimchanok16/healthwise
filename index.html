@@ -83,7 +83,7 @@ const passNames={1:'ต่ำ',2:'ปานกลาง',3:'สูง'};const pa
 const fmt=(x,d=2)=>Number(x).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=x=>Number(x).toLocaleString('th-TH',{maximumFractionDigits:0});
 let currentDgp='Realistic',surveyRows=JSON.parse(localStorage.getItem('healthwiseSurveyRows')||'[]');
-const NAME_KEY='healthwiseVisitorName';
+// ชื่อผู้ใช้งานเก็บเฉพาะในหน้านี้ ไม่บันทึกข้ามการเข้าใช้งานครั้งใหม่
 function baselineFor(dgp,q){return BASELINE.find(x=>x.scenario===dgp&&Number(x.income_quintile)===q)}
 function getScenario(dgp,cut,pass,budget,pop,q){const b=baselineFor(dgp,q),lam=LAMBDA[pass],add=lam*(cut*budget)/pop;const ref=RESULTS.find(x=>x.scenario===dgp&&Number(x.income_quintile)===q&&Number(x.budget_reduction_rate)===.10&&x.pass_through_level==='Medium');const refAdd=Number(ref.delta_oop_per_household_thb_year);const burden=Number(b.mean_oop_burden_percent)+(Number(ref.scenario_mean_oop_burden_percent)-Number(ref.baseline_mean_oop_burden_percent))*(add/refAdd);return{base:Number(b.mean_oop_burden_percent),burden,delta:burden-Number(b.mean_oop_burden_percent),add};}
 function updateHousehold(){const income=+hhIncome.value,oop=+hhOop.value,extra=+hhExtra.value;hhIncomeOut.textContent=money(income)+' บาท';hhOopOut.textContent=money(oop)+' บาท';hhExtraOut.textContent=money(extra)+' บาท';const before=oop/income*100,after=(oop+extra)/income*100;hhBefore.textContent=fmt(before)+'%';hhAfter.textContent=fmt(after)+'%';hhChange.textContent=fmt(after-before);hhNewOop.textContent=money(oop+extra);}
@@ -146,13 +146,12 @@ function showSavedVisitorName(name){
  if(name){badge.textContent='ยินดีต้อนรับ '+name;status.textContent='บันทึกชื่อแล้ว';}
  else{badge.textContent='ยินดีต้อนรับสู่ HealthWise';status.textContent='กรอกชื่อแล้วกดบันทึก';}
 }
-const savedVisitorName=localStorage.getItem(NAME_KEY)||'';
+const savedVisitorName='';
 visitorName.value=savedVisitorName;
 showSavedVisitorName(savedVisitorName);
 document.getElementById('saveVisitorName').addEventListener('click',()=>{
  const value=visitorName.value.trim();
  if(!value){document.getElementById('nameStatus').textContent='กรุณากรอกชื่อก่อนกดบันทึก';visitorName.focus();return;}
- localStorage.setItem(NAME_KEY,value);
  showSavedVisitorName(value);
 });
 visitorName.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();document.getElementById('saveVisitorName').click();}});
