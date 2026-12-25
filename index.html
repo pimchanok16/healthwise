@@ -92,7 +92,7 @@
 <div class="actions"><button class="btn primary" id="submitSurvey">บันทึกแบบประเมิน</button></div><div class="status" id="surveyStatus" role="status"></div>
 <div class="peer-dashboard" aria-live="polite"><div class="cardhead"><div><h2>ผู้เข้าทดลองใช้งาน</h2><p class="sub">ผลประเมินที่บันทึกจากผู้ใช้งานจริงทั้งหมด</p></div><button class="btn light" id="refreshSurvey" type="button">รีเฟรชข้อมูล</button></div>
 <div class="peer-summary"><div class="peer-stat"><span>จำนวนผู้ทดลองใช้งาน</span><strong id="peerCount">0 / 20 คน</strong><div class="peer-progress"><span id="peerProgress"></span></div><small class="smallprint" id="peerCountHint"></small></div><div class="peer-stat"><span>คะแนนเฉลี่ยรวม</span><strong><span id="peerAverage" style="display:inline;color:inherit;font-size:inherit">0.00</span> <small style="font-size:13px;color:var(--muted)">/ 10.00</small></strong><small class="smallprint" id="peerCriteria"></small></div></div>
-<div class="tablewrap"><table class="peer-table"><thead><tr><th>ลำดับ</th><th>รายชื่อ</th><th>คะแนน</th><th>ความคิดเห็น</th><th>วันที่</th></tr></thead><tbody id="peerRows"><tr><td colspan="5" class="peer-empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div></div>
+<div class="tablewrap"><table class="peer-table"><thead><tr><th>ลำดับ</th><th>รายชื่อ</th><th>คะแนน</th><th>วันที่</th></tr></thead><tbody id="peerRows"><tr><td colspan="4" class="peer-empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div></div>
 </section>
 </section>
 </main>
@@ -136,7 +136,7 @@ function drawChart(rows){
 }
 function renderPolicy(){const cut=+document.getElementById('cut').value/100,pass=passKeys[+document.getElementById('pass').value],budget=1200000000000,pop=25000000,add=LAMBDA[pass]*(cut*budget)/pop;cutOut.textContent=(cut*100).toFixed(0)+'%';passOut.textContent=passNames[+document.getElementById('pass').value];passHint.textContent=`ระดับ${passNames[+document.getElementById('pass').value]} (สมมติฐาน λ = ${LAMBDA[pass].toFixed(2)})`;const rows=[1,2,3,4,5].map(q=>({q,...getScenario(currentDgp,cut,pass,budget,pop,q)}));const cutAmount=cut*budget;kBudget.textContent=(cutAmount/1e9).toLocaleString('th-TH',{maximumFractionDigits:0})+' ล้าน';kOop.textContent=money(add)+' บาท';kQ1.textContent=fmt(rows[0].burden,3)+'%';kQ5.textContent=fmt(rows[4].burden,3)+'%';scenarioLabel.textContent=`${currentDgp} · ลด ${(cut*100).toFixed(0)}% · ${passNames[+document.getElementById('pass').value]}`;drawChart(rows);quintileTable.querySelector('tbody').innerHTML=rows.map(v=>`<tr><td>Q${v.q}</td><td>${fmt(v.base,3)}%</td><td>${fmt(v.burden,3)}%</td><td>${v.delta>=0?'+':''}${fmt(v.delta,3)}</td></tr>`).join('');interpretation.textContent=`เมื่อเลือกสถานการณ์ ${currentDgp} ลดงบ ${cut*100}% และการส่งผ่านระดับ${passNames[+document.getElementById('pass').value]} ค่าใช้จ่ายที่เพิ่มขึ้นตามสมมติฐานเท่ากับ ${money(add)} บาทต่อครัวเรือนต่อปี ภาระของ Q1 เปลี่ยน ${fmt(rows[0].delta,3)} จุดร้อยละ และ Q5 เปลี่ยน ${fmt(rows[4].delta,3)} จุดร้อยละ เทียบกับเส้น Benchmark`}
 // Supabase project connection: public publishable key only. Never put a secret/service_role key in browser code.
-const SUPABASE_URL = 'https://rewloqcnkvbrtqsfwsax.supabase.co';
+const SUPABASE_URL = 'https://gckxxrztwblsnvpsphhx.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_lUqPMMUb5WgmfXUVbfSVSw_7Om4YXGH';
 const SUPABASE_TABLE_URL = `${SUPABASE_URL}/rest/v1/survey_responses`;
 let surveyRows = [];
@@ -156,7 +156,7 @@ async function loadSurveyResults(showStatus=false){
   document.getElementById('peerProgress').style.width=`${Math.min(100,count/20*100)}%`;
   document.getElementById('peerCountHint').textContent='';
   document.getElementById('peerCriteria').textContent='';
-  body.innerHTML=count?surveyRows.map((row,index)=>`<tr><td>${index+1}</td><td>${escapeHtml(row.participant_name)}</td><td>${Number(row.rating).toFixed(0)}</td><td style="text-align:left;white-space:normal;min-width:180px">${escapeHtml(row.feedback||'–')}</td><td>${escapeHtml(formatSurveyDate(row.created_at))}</td></tr>`).join(''):'<tr><td colspan="5" class="peer-empty">ยังไม่มีข้อมูลผู้ทดลองใช้งาน</td></tr>';
+  body.innerHTML=count?surveyRows.map((row,index)=>`<tr><td>${index+1}</td><td>${escapeHtml(row.participant_name)}</td><td>${Number(row.rating).toFixed(0)}</td><td>${escapeHtml(formatSurveyDate(row.created_at))}</td></tr>`).join(''):'<tr><td colspan="4" class="peer-empty">ยังไม่มีข้อมูลผู้ทดลองใช้งาน</td></tr>';
   if(showStatus) surveyStatus.textContent='อัปเดตผลประเมินจากฐานข้อมูลกลางแล้ว';
  }catch(error){
   body.innerHTML='';
